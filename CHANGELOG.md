@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Docs: a Python example that looks up a Brazilian area code (DDD), by [@OussamaBouali88](https://github.com/OussamaBouali88) ([#43](https://github.com/getpanorama/panorama/pull/43)). Thank you!
+
 ## 1.5.0
 
 - The area code functions take a whole phone number too: `getStatesByAreaCode("(21) 99999-0000")`, `getAreaCode("+55 21 3333-4444")`.
