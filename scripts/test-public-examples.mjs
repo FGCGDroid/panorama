@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { mkdtemp, rm } from "node:fs/promises";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -22,6 +22,13 @@ try {
     "--csv", resolve(root, "dist-public/downloads/ddd-por-estado.csv"), "--ddd", "11"], { cwd: root, encoding: "utf8" });
   if (!areaCode.includes("São Paulo")) throw new Error(`ddd_lookup.py printed an unexpected result:\n${areaCode}`);
   process.stdout.write(areaCode);
+  const ptax = execFileSync(process.env.PYTHON ?? "python3", [resolve(root, "docs/examples/python/ptax_month.py"),
+    "--csv", resolve(root, "dist-public/downloads/cotacoes-ptax-historico.csv"), "--currency", "USD", "--month", "2026-11"], { cwd: root, encoding: "utf8" });
+  if (!ptax.includes("2026-11-03  buy 5.4929  sell 5.4935") || !ptax.includes("Average selling rate: 5.6645")) throw new Error(`ptax_month.py printed an unexpected result:\n${ptax}`);
+  process.stdout.write(ptax);
+  const ptaxOutsideRange = spawnSync(process.env.PYTHON ?? "python3", [resolve(root, "docs/examples/python/ptax_month.py"),
+    "--csv", resolve(root, "dist-public/downloads/cotacoes-ptax-historico.csv"), "--currency", "USD", "--month", "2030-01"], { cwd: root, encoding: "utf8" });
+  if (ptaxOutsideRange.status === 0 || !ptaxOutsideRange.stderr.includes("No PTAX entries for USD in 2030-01")) throw new Error(`ptax_month.py did not reject a month outside the file:\n${ptaxOutsideRange.stdout}${ptaxOutsideRange.stderr}`);
 } finally {
   await rm(temporary, { recursive: true, force: true });
 }
